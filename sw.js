@@ -1,4 +1,4 @@
-const CACHE_NAME = "happy-2027-rdn-v2";
+const CACHE_NAME = "happy-2027-rdn-v3";
 const APP_SHELL = [
   "/",
   "/index.html",
