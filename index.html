@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#05070e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Happy 2027" />
+  <meta name="description" content="A New Year 2027 animated greeting from rdn." />
+
+  <!-- Open Graph / Social Share Preview -->
+  <meta property="og:title" content="Cheers to 2027 — Happy New Year!" />
+  <meta property="og:description" content="Before 2026 ends, an animated thank you from rdn." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="/assets/photo.jpg" />
+
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="/assets/icon.svg" />
+  <link rel="apple-touch-icon" href="/assets/icon-192.png" />
+
+  <title>Happy New Year 2027 · from rdn</title>
+
+  <style>
+    :root {
+      --bg-0: #04060c;
+      --bg-1: #0b1124;
+      --gold: #f6d37f;
+      --amber: #f29d4b;
+      --teal: #5eead4;
+      --rose: #fb7185;
+      --cream: #f8f5ec;
+      --muted: rgba(248, 245, 236, 0.72);
+      --glass: rgba(255, 255, 255, 0.08);
+      --glass-border: rgba(246, 211, 127, 0.28);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --font-display: "Avenir Next Condensed", "Futura", "Impact", sans-serif;
+      --font-serif: "Didot", "Baskerville", "Georgia", serif;
+      --font-sans: "Avenir Next", "Helvetica Neue", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "SF Mono", "Menlo", "Courier New", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-0);
+      color: var(--cream);
+      font-family: var(--font-sans);
+    }
+
+    /* Deep atmospheric sky */
+    .sky-bg {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 18% 16%, rgba(246, 211, 127, 0.14), transparent 44%),
+        radial-gradient(circle at 84% 22%, rgba(94, 234, 212, 0.10), transparent 42%),
+        radial-gradient(circle at 75% 84%, rgba(251, 113, 133, 0.10), transparent 46%),
+        linear-gradient(170deg, #0b1124 0%, #050812 58%, #020307 100%);
+      z-index: 0;
+    }
+
+    /* Moving diagonal prism grid lines */
+    .prism-lines {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.22;
+      background-image:
+        linear-gradient(125deg, transparent 49.4%, rgba(246, 211, 127, 0.35) 50%, transparent 50.6%),
+        linear-gradient(-125deg, transparent 49.4%, rgba(94, 234, 212, 0.22) 50%, transparent 50.6%);
+      background-size: 160px 160px;
+      animation: gridDrift 22s linear infinite;
+    }
+
+    @keyframes gridDrift {
+      from { background-position: 0 0, 0 0; }
+      to { background-position: 160px 160px, -160px 160px; }
+    }
+
+    /* Sky flash layer triggered by fireworks */
+    #skyFlash {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.22s ease-out;
+    }
+
+    /* Fullscreen fireworks + bokeh canvas */
+    canvas#fxCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    /* Corner geometric framing lines */
+    .frame-line {
+      position: fixed;
+      z-index: 3;
+      pointer-events: none;
+      background: linear-gradient(90deg, transparent, rgba(246, 211, 127, 0.55), transparent);
+      opacity: 0.55;
+    }
+    .frame-line.top {
+      top: calc(32px + var(--safe-top));
+      left: 0;
+      right: 0;
+      height: 1px;
+      animation: sweepX 5s ease-in-out infinite alternate;
+    }
+    .frame-line.bottom {
+      bottom: calc(80px + var(--safe-bottom));
+      left: 0;
+      right: 0;
+      height: 1px;
+      animation: sweepX 6s ease-in-out infinite alternate-reverse;
+    }
+    .frame-line.left {
+      top: 0;
+      bottom: 0;
+      left: 14px;
+      width: 1px;
+      background: linear-gradient(180deg, transparent, rgba(94, 234, 212, 0.42), transparent);
+      animation: sweepY 7s ease-in-out infinite alternate;
+    }
+    .frame-line.right {
+      top: 0;
+      bottom: 0;
+      right: 14px;
+      width: 1px;
+      background: linear-gradient(180deg, transparent, rgba(251, 113, 133, 0.42), transparent);
+      animation: sweepY 6.5s ease-in-out infinite alternate-reverse;
+    }
+
+    @keyframes sweepX {
+      from { transform: scaleX(0.35); opacity: 0.2; }
+      to { transform: scaleX(1); opacity: 0.65; }
+    }
+    @keyframes sweepY {
+      from { transform: scaleY(0.35); opacity: 0.15; }
+      to { transform: scaleY(0.95); opacity: 0.5; }
+    }
+
+    /* Story progress segments */
+    .progress-wrap {
+      position: fixed;
+      top: calc(14px + var(--safe-top));
+      left: 16px;
+      right: 16px;
+      z-index: 20;
+      display: flex;
+      gap: 6px;
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    .progress-seg {
+      flex: 1;
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--teal), var(--gold), var(--rose));
+      border-radius: 999px;
+      transition: width 0.1s linear;
+    }
+
+    .progress-seg.done .progress-fill {
+      width: 100%;
+    }
+
+    /* Stage */
+    main.stage {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      height: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      cursor: pointer;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: calc(54px + var(--safe-top)) 22px calc(102px + var(--safe-bottom));
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.92);
+      filter: blur(8px);
+      transition:
+        opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .slide.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1);
+      filter: blur(0);
+    }
+
+    .slide.exit {
+      opacity: 0;
+      transform: scale(1.12);
+      filter: blur(10px);
+    }
+
+    /* Typography helpers */
+    .mono-tag {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--teal);
+      margin-bottom: 14px;
+      opacity: 0.9;
+    }
+
+    .gold-text {
+      background: linear-gradient(115deg, #fff6d9 0%, #f6d37f 42%, #f29d4b 78%, #fde68a 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: shimmer 3.5s linear infinite;
+    }
+
+    @keyframes shimmer {
+      to { background-position: 200% center; }
+    }
+
+    /* Animated laser rule under headings */
+    .accent-line {
+      width: 0;
+      height: 2px;
+      margin: 16px auto;
+      background: linear-gradient(90deg, transparent, var(--gold), var(--teal), transparent);
+      transition: width 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.2s;
+    }
+    .slide.active .accent-line {
+      width: min(72vw, 260px);
+    }
+
+    /* ===== SLIDE 1: ZOOM IN / ZOOM OUT ===== */
+    .year-zoom {
+      font-family: var(--font-display);
+      font-size: clamp(4.6rem, 22vw, 7.2rem);
+      font-weight: 800;
+      line-height: 0.92;
+      letter-spacing: 0.02em;
+      margin: 4px 0 8px;
+      color: var(--cream);
+    }
+
+    .slide.active .year-zoom {
+      animation: zoomPulse 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite alternate;
+    }
+
+    @keyframes zoomPulse {
+      0% { transform: scale(0.84); letter-spacing: 0.14em; opacity: 0.85; }
+      55% { transform: scale(1.12); letter-spacing: -0.02em; opacity: 1; }
+      100% { transform: scale(0.96); letter-spacing: 0.02em; opacity: 0.96; }
+    }
+
+    .s1-lead {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: clamp(1.65rem, 6.5vw, 2.3rem);
+      color: var(--gold);
+      margin: 0;
+    }
+
+    .s1-sub {
+      font-size: clamp(0.95rem, 3.8vw, 1.08rem);
+      color: var(--muted);
+      max-width: 30ch;
+      line-height: 1.6;
+      margin: 8px 0 0;
+    }
+
+    /* ===== SLIDE 2: FALLING TEXTS ===== */
+    .falling-bg {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .fall-echo {
+      position: absolute;
+      top: -15%;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(246, 211, 127, 0.22);
+      white-space: nowrap;
+    }
+
+    .slide.active .fall-echo {
+      animation: textRain 4.2s linear infinite;
+    }
+
+    @keyframes textRain {
+      0% { transform: translateY(-10vh); opacity: 0; }
+      15% { opacity: 0.6; }
+      85% { opacity: 0.35; }
+      100% { transform: translateY(112vh); opacity: 0; }
+    }
+
+    .s2-head {
+      font-family: var(--font-sans);
+      font-size: clamp(1.55rem, 6vw, 2.2rem);
+      font-weight: 700;
+      margin: 0 0 18px;
+      letter-spacing: -0.02em;
+    }
+
+    .drop-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: center;
+      width: 100%;
+    }
+
+    .drop-word {
+      display: inline-block;
+      padding: 8px 24px;
+      border-radius: 14px;
+      opacity: 0;
+      transform: translateY(-160px) rotate(-6deg) scale(1.15);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(10, 15, 30, 0.65);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .drop-word.w1 {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: clamp(2.15rem, 8.8vw, 3.1rem);
+      font-weight: 700;
+      color: var(--gold);
+      border-color: rgba(246, 211, 127, 0.42);
+    }
+
+    .drop-word.w2 {
+      font-family: var(--font-display);
+      font-size: clamp(2.2rem, 8.8vw, 3.2rem);
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--teal);
+      border-color: rgba(94, 234, 212, 0.42);
+    }
+
+    .drop-word.w3 {
+      font-family: var(--font-mono);
+      font-size: clamp(1.6rem, 6.8vw, 2.3rem);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--rose);
+      border-color: rgba(251, 113, 133, 0.42);
+    }
+
+    .slide.active .drop-word.w1 {
+      animation: fallBounce 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) 0.15s forwards;
+    }
+    .slide.active .drop-word.w2 {
+      animation: fallBounce 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) 0.65s forwards;
+    }
+    .slide.active .drop-word.w3 {
+      animation: fallBounce 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) 1.15s forwards;
+    }
+
+    @keyframes fallBounce {
+      0% { opacity: 0; transform: translateY(-160px) rotate(-8deg) scale(1.18); }
+      65% { opacity: 1; transform: translateY(10px) rotate(1.5deg) scale(0.98); }
+      85% { transform: translateY(-4px) rotate(-0.5deg) scale(1.01); }
+      100% { opacity: 1; transform: translateY(0) rotate(0deg) scale(1); }
+    }
+
+    /* ===== SLIDE 3: MOVING LIKE A TRAIN ===== */
+    .train-rail {
+      position: absolute;
+      left: 0;
+      right: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      border-top: 1px solid rgba(246, 211, 127, 0.28);
+      border-bottom: 1px solid rgba(246, 211, 127, 0.28);
+      padding: 7px 0;
+      background: rgba(8, 12, 26, 0.55);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    .train-rail.top { top: calc(74px + var(--safe-top)); }
+    .train-rail.bottom { bottom: calc(114px + var(--safe-bottom)); }
+
+    .rail-track {
+      display: inline-block;
+      will-change: transform;
+    }
+    .slide.active .rail-track.forward {
+      animation: trainLeft 11s linear infinite;
+    }
+    .slide.active .rail-track.reverse {
+      animation: trainRight 11s linear infinite;
+    }
+
+    @keyframes trainLeft {
+      from { transform: translateX(0%); }
+      to { transform: translateX(-50%); }
+    }
+    @keyframes trainRight {
+      from { transform: translateX(-50%); }
+      to { transform: translateX(0%); }
+    }
+
+    .s3-head {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 8.2vw, 3rem);
+      font-weight: 700;
+      line-height: 1.1;
+      margin: 0 0 18px;
+    }
+
+    .train-cars {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: min(88vw, 360px);
+    }
+
+    .train-car {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: linear-gradient(90deg, rgba(246, 211, 127, 0.14), rgba(255, 255, 255, 0.04));
+      border-left: 3px solid var(--gold);
+      text-align: left;
+      opacity: 0;
+      transform: translateX(-110%);
+    }
+
+    .train-car .num {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--teal);
+      font-weight: 600;
+    }
+
+    .train-car .label {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--cream);
+    }
+
+    .slide.active .train-car:nth-child(1) {
+      animation: carSlideIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.2s forwards;
+    }
+    .slide.active .train-car:nth-child(2) {
+      animation: carSlideIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.55s forwards;
+      border-left-color: var(--teal);
+    }
+    .slide.active .train-car:nth-child(3) {
+      animation: carSlideIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.9s forwards;
+      border-left-color: var(--rose);
+    }
+
+    @keyframes carSlideIn {
+      from { opacity: 0; transform: translateX(-115%); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .s3-foot {
+      margin-top: 16px;
+      font-size: 0.98rem;
+      color: var(--muted);
+    }
+
+    /* ===== SLIDE 4: PRISM ZOOM BURST ===== */
+    .prism-ring {
+      position: absolute;
+      width: 240px;
+      height: 240px;
+      border: 1.5px solid rgba(246, 211, 127, 0.38);
+      clip-path: polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .slide.active .prism-ring {
+      animation: prismSpinZoom 3.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+
+    .slide.active .prism-ring.r2 {
+      animation-delay: 1.2s;
+      border-color: rgba(94, 234, 212, 0.35);
+    }
+
+    @keyframes prismSpinZoom {
+      0% { transform: scale(0.3) rotate(0deg); opacity: 0; }
+      35% { opacity: 0.75; }
+      100% { transform: scale(2.2) rotate(130deg); opacity: 0; }
+    }
+
+    .s4-cheers {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: clamp(1.9rem, 7vw, 2.7rem);
+      margin: 0;
+      color: var(--cream);
+    }
+
+    .s4-year {
+      font-family: var(--font-display);
+      font-size: clamp(5rem, 24vw, 7.8rem);
+      font-weight: 800;
+      line-height: 0.92;
+      margin: 6px 0;
+      letter-spacing: 0.02em;
+    }
+
+    .slide.active .s4-year {
+      animation: boomZoom 0.95s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes boomZoom {
+      0% { transform: scale(0.25); opacity: 0; }
+      70% { transform: scale(1.12); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .s4-sub {
+      font-size: clamp(1rem, 4vw, 1.15rem);
+      color: var(--muted);
+      max-width: 30ch;
+      line-height: 1.55;
+      margin: 10px 0 0;
+    }
+
+    /* ===== SLIDE 5: PRISM PORTRAIT + FIREWORKS FINALE ===== */
+    .photo-stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .prism-frame {
+      position: relative;
+      width: min(72vw, 286px);
+      aspect-ratio: 3 / 4;
+      padding: 6px;
+      border-radius: 26px;
+      background: linear-gradient(135deg, #f6d37f, #5eead4, #fb7185, #f6d37f);
+      background-size: 300% 300%;
+      animation: prismGlow 5s ease infinite;
+      box-shadow:
+        0 26px 70px rgba(0, 0, 0, 0.7),
+        0 0 48px rgba(246, 211, 127, 0.32),
+        0 0 80px rgba(94, 234, 212, 0.16);
+      transform: scale(0.76);
+      opacity: 0;
+      transition: transform 0.95s cubic-bezier(0.34, 1.4, 0.64, 1) 0.15s, opacity 0.8s ease 0.15s;
+    }
+
+    .slide.active .prism-frame {
+      transform: scale(1);
+      opacity: 1;
+    }
+
+    @keyframes prismGlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .prism-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 21px;
+      overflow: hidden;
+      background: #0a0f1f;
+    }
+
+    .prism-inner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+    }
+
+    .signature {
+      margin-top: 18px;
+      font-family: var(--font-serif);
+      font-size: clamp(1.95rem, 7.2vw, 2.55rem);
+      font-weight: 700;
+      font-style: italic;
+      color: var(--gold);
+      text-shadow: 0 0 24px rgba(246, 211, 127, 0.45);
+    }
+
+    .final-wish {
+      margin: 4px 0 0;
+      font-family: var(--font-display);
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--cream);
+    }
+
+    .fw-hint {
+      margin-top: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(94, 234, 212, 0.8);
+    }
+
+    /* Controls bar */
+    .controls {
+      position: fixed;
+      left: 16px;
+      right: 16px;
+      bottom: calc(16px + var(--safe-bottom));
+      z-index: 25;
+      max-width: 440px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(6, 10, 22, 0.72);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .ctrl-btn {
+      border: none;
+      background: var(--glass);
+      color: var(--cream);
+      border-radius: 999px;
+      padding: 9px 15px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      font-family: var(--font-sans);
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    .ctrl-btn:active { transform: scale(0.95); }
+
+    .ctrl-btn.primary {
+      background: linear-gradient(135deg, #f6d37f, #f29d4b);
+      color: #090c16;
+    }
+
+    .hint-tap {
+      position: fixed;
+      bottom: calc(70px + var(--safe-bottom));
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: rgba(248, 245, 236, 0.42);
+      z-index: 15;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+  </style>
+</head>
+<body>
+  <div class="sky-bg" aria-hidden="true"></div>
+  <div class="prism-lines" aria-hidden="true"></div>
+  <div id="skyFlash" aria-hidden="true"></div>
+  <canvas id="fxCanvas" aria-hidden="true"></canvas>
+
+  <div class="frame-line top" aria-hidden="true"></div>
+  <div class="frame-line bottom" aria-hidden="true"></div>
+  <div class="frame-line left" aria-hidden="true"></div>
+  <div class="frame-line right" aria-hidden="true"></div>
+
+  <div class="progress-wrap" id="progressBar" aria-label="Message progress"></div>
+
+  <main class="stage" id="stage" aria-live="polite">
+    <!-- Slide 1: Zoom In / Zoom Out -->
+    <section class="slide active" data-duration="3600">
+      <div class="mono-tag">DEC 31 · 23:59</div>
+      <p class="s1-lead">Before it ends…</p>
+      <h1 class="year-zoom gold-text">2026</h1>
+      <div class="accent-line"></div>
+      <p class="s1-sub">I just wanted to pause and say thank you for this unforgettable year.</p>
+    </section>
+
+    <!-- Slide 2: Falling Texts -->
+    <section class="slide" data-duration="4600">
+      <div class="falling-bg" aria-hidden="true">
+        <span class="fall-echo" style="left:6%; animation-delay:0s;">2026 · GRATITUDE</span>
+        <span class="fall-echo" style="left:38%; animation-delay:1.1s;">MEMORIES · LIGHT</span>
+        <span class="fall-echo" style="left:70%; animation-delay:0.5s;">HOPE · 2027</span>
+        <span class="fall-echo" style="left:18%; animation-delay:2.2s;">CHEERS · ✨</span>
+        <span class="fall-echo" style="left:55%; animation-delay:1.7s;">THANK YOU</span>
+      </div>
+      <div class="mono-tag">FOR MAKING THIS YEAR</div>
+      <h2 class="s2-head">Truly…</h2>
+      <div class="drop-stack">
+        <span class="drop-word w1">meaningful</span>
+        <span class="drop-word w2">hopeful</span>
+        <span class="drop-word w3">thrilling</span>
+      </div>
+    </section>
+
+    <!-- Slide 3: Moving Like a Train -->
+    <section class="slide" data-duration="4800">
+      <div class="train-rail top" aria-hidden="true">
+        <div class="rail-track forward">
+          THANK YOU FOR BEING PART OF MY JOURNEY ✦ 2026 → 2027 ✦ THANK YOU FOR BEING PART OF MY JOURNEY ✦ 2026 → 2027 ✦&nbsp;
+        </div>
+      </div>
+
+      <div class="mono-tag">MY JOURNEY</div>
+      <h2 class="s3-head">Thank you for every station along the way.</h2>
+      <div class="train-cars">
+        <div class="train-car"><span class="num">01</span><span class="label">Your Presence</span></div>
+        <div class="train-car"><span class="num">02</span><span class="label">Your Support</span></div>
+        <div class="train-car"><span class="num">03</span><span class="label">The Memories We Shared</span></div>
+      </div>
+      <p class="s3-foot">All of it made the difference.</p>
+
+      <div class="train-rail bottom" aria-hidden="true">
+        <div class="rail-track reverse">
+          MADE ALL THE DIFFERENCE ✦ CHEERS TO 2027 ✦ MADE ALL THE DIFFERENCE ✦ CHEERS TO 2027 ✦&nbsp;
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 4: Zoom Burst + Prisms -->
+    <section class="slide" data-duration="3900">
+      <div class="prism-ring" aria-hidden="true"></div>
+      <div class="prism-ring r2" aria-hidden="true"></div>
+      <div class="mono-tag">WHAT LIES AHEAD</div>
+      <p class="s4-cheers">Cheers to</p>
+      <div class="s4-year gold-text">2027</div>
+      <div class="accent-line"></div>
+      <p class="s4-sub">And to everything bright, bold, and waiting ahead. Happy New Year! 🥂✨</p>
+    </section>
+
+    <!-- Slide 5: Abstract Prism Portrait + Coded Fireworks Finale -->
+    <section class="slide" data-duration="0">
+      <div class="photo-stage">
+        <div class="prism-frame">
+          <div class="prism-inner">
+            <img src="/assets/photo.jpg" alt="Abstract prism portrait from rdn" />
+          </div>
+        </div>
+        <div class="signature">(from rdn)</div>
+        <p class="final-wish">Happy New Year 2027 🥂✨</p>
+        <div class="fw-hint">Tap anywhere to launch fireworks</div>
+      </div>
+    </section>
+  </main>
+
+  <div class="hint-tap" id="hintTap">Tap anywhere to skip</div>
+
+  <nav class="controls" aria-label="Playback controls">
+    <button type="button" class="ctrl-btn" id="prevBtn">Prev</button>
+    <button type="button" class="ctrl-btn primary" id="playPauseBtn">Pause</button>
+    <button type="button" class="ctrl-btn" id="replayBtn">Replay</button>
+    <button type="button" class="ctrl-btn" id="boomBtn" style="display:none;">Launch</button>
+  </nav>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/sw.js").catch(() => {});
+      });
+    }
+
+    // ===== CODED FIREWORKS + BOKEH ENGINE =====
+    const canvas = document.getElementById("fxCanvas");
+    const ctx = canvas.getContext("2d");
+    const skyFlash = document.getElementById("skyFlash");
+
+    let W = 0;
+    let H = 0;
+    let dpr = 1;
+
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = window.innerWidth;
+      H = window.innerHeight;
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resize();
+    window.addEventListener("resize", resize);
+
+    const PALETTES = [
+      ["#fff4cc", "#f6d37f", "#f29d4b"], // Champagne Gold
+      ["#ccfbf1", "#5eead4", "#38bdf8"], // Prism Teal
+      ["#ffe4e6", "#fb7185", "#f59e0b"], // Rose Amber
+      ["#ede9fe", "#a78bfa", "#60a5fa"], // Violet Star
+      ["#fef08a", "#fde047", "#ffffff"]  // Pure Spark
+    ];
+
+    const bokeh = Array.from({ length: 34 }, () => ({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: Math.random() * 2.4 + 0.7,
+      vx: (Math.random() - 0.5) * 0.25,
+      vy: -(Math.random() * 0.32 + 0.08),
+      a: Math.random() * 0.45 + 0.12,
+      phase: Math.random() * Math.PI * 2,
+      c: Math.random() > 0.3 ? "246, 211, 127" : "94, 234, 212"
+    }));
+
+    const rockets = [];
+    const sparks = [];
+    const shockwaves = [];
+    let fireworksMode = false;
+    let launchTimer = 0;
+
+    function rand(min, max) {
+      return Math.random() * (max - min) + min;
+    }
+
+    function flashSky(color) {
+      skyFlash.style.background = `radial-gradient(circle at 50% 34%, ${color}28, transparent 62%)`;
+      skyFlash.style.opacity = "1";
+      setTimeout(() => { skyFlash.style.opacity = "0"; }, 120);
+    }
+
+    function launchRocket(targetX, targetY) {
+      const startX = targetX !== undefined ? targetX + rand(-40, 40) : rand(W * 0.12, W * 0.88);
+      const startY = H + 10;
+      const goalX = targetX !== undefined ? targetX : startX + rand(-90, 90);
+      const goalY = targetY !== undefined ? targetY : rand(H * 0.12, H * 0.44);
+      const palette = PALETTES[Math.floor(Math.random() * PALETTES.length)];
+      const styles = ["chrysanthemum", "willow", "ring", "palm", "crossette"];
+      const style = styles[Math.floor(Math.random() * styles.length)];
+
+      rockets.push({
+        x: startX,
+        y: startY,
+        vx: (goalX - startX) * 0.022,
+        vy: -rand(9.5, 13.5),
+        goalY,
+        palette,
+        style,
+        trail: []
+      });
+    }
+
+    function explode(x, y, palette, style) {
+      flashSky(palette[1]);
+      shockwaves.push({ x, y, r: 4, maxR: rand(80, 145), color: palette[1], alpha: 0.6 });
+
+      if (style === "ring") {
+        const count = 48;
+        const speed = rand(3.6, 5.2);
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count;
+          sparks.push({
+            x, y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            color: i % 2 === 0 ? palette[0] : palette[1],
+            life: 1,
+            decay: rand(0.011, 0.017),
+            size: rand(2.2, 3.2),
+            drag: 0.975,
+            gravity: 0.045,
+            trail: [],
+            twinkle: true
+          });
+        }
+        return;
+      }
+
+      if (style === "willow") {
+        const count = 72;
+        for (let i = 0; i < count; i++) {
+          const angle = rand(0, Math.PI * 2);
+          const speed = rand(1.4, 5.8);
+          sparks.push({
+            x, y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            color: i % 3 === 0 ? "#fff6d9" : "#f6d37f",
+            life: 1,
+            decay: rand(0.0065, 0.011),
+            size: rand(1.7, 2.8),
+            drag: 0.968,
+            gravity: 0.075,
+            trail: [],
+            twinkle: Math.random() > 0.55
+          });
+        }
+        return;
+      }
+
+      if (style === "palm") {
+        const fronds = 11;
+        for (let f = 0; f < fronds; f++) {
+          const angle = (Math.PI * 2 * f) / fronds + rand(-0.1, 0.1);
+          for (let k = 0; k < 6; k++) {
+            const speed = rand(2.8, 6.4) * (0.65 + k * 0.1);
+            sparks.push({
+              x, y,
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed,
+              color: palette[k % palette.length],
+              life: 1,
+              decay: rand(0.009, 0.014),
+              size: rand(2.4, 3.8),
+              drag: 0.96,
+              gravity: 0.09,
+              trail: [],
+              twinkle: true
+            });
+          }
+        }
+        return;
+      }
+
+      const count = style === "crossette" ? 36 : 84;
+      for (let i = 0; i < count; i++) {
+        const angle = rand(0, Math.PI * 2);
+        const speed = rand(1.6, style === "crossette" ? 5.6 : 7.0);
+        sparks.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          color: palette[i % palette.length],
+          life: 1,
+          decay: rand(0.01, 0.017),
+          size: rand(1.8, 3.2),
+          drag: 0.968,
+          gravity: 0.055,
+          trail: [],
+          twinkle: Math.random() > 0.4,
+          split: style === "crossette"
+        });
+      }
+    }
+
+    function renderFX() {
+      if (fireworksMode) {
+        ctx.globalCompositeOperation = "destination-out";
+        ctx.fillStyle = "rgba(0, 0, 0, 0.22)";
+        ctx.fillRect(0, 0, W, H);
+        ctx.globalCompositeOperation = "source-over";
+      } else {
+        ctx.clearRect(0, 0, W, H);
+      }
+
+      for (const b of bokeh) {
+        b.x += b.vx;
+        b.y += b.vy;
+        b.phase += 0.03;
+        if (b.y < -8) { b.y = H + 8; b.x = Math.random() * W; }
+        const alpha = Math.max(0.06, b.a + Math.sin(b.phase) * 0.14);
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${b.c}, ${alpha})`;
+        ctx.fill();
+      }
+
+      if (fireworksMode) {
+        launchTimer++;
+        if (launchTimer >= 26) {
+          launchTimer = 0;
+          launchRocket();
+          if (Math.random() > 0.55) {
+            setTimeout(() => launchRocket(), 180);
+          }
+        }
+      }
+
+      for (let i = rockets.length - 1; i >= 0; i--) {
+        const r = rockets[i];
+        r.trail.push({ x: r.x, y: r.y });
+        if (r.trail.length > 12) r.trail.shift();
+
+        r.x += r.vx;
+        r.y += r.vy;
+        r.vy += 0.16;
+
+        ctx.beginPath();
+        for (let t = 0; t < r.trail.length; t++) {
+          const p = r.trail[t];
+          if (t === 0) ctx.moveTo(p.x, p.y);
+          else ctx.lineTo(p.x, p.y);
+        }
+        ctx.strokeStyle = r.palette[0];
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(r.x, r.y, 2.8, 0, Math.PI * 2);
+        ctx.fillStyle = "#fff";
+        ctx.fill();
+
+        if (r.vy >= -0.8 || r.y <= r.goalY) {
+          explode(r.x, r.y, r.palette, r.style);
+          rockets.splice(i, 1);
+        }
+      }
+
+      for (let i = shockwaves.length - 1; i >= 0; i--) {
+        const s = shockwaves[i];
+        s.r += 5.5;
+        s.alpha -= 0.032;
+        if (s.alpha <= 0) { shockwaves.splice(i, 1); continue; }
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.strokeStyle = s.color;
+        ctx.globalAlpha = s.alpha * 0.4;
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+
+      ctx.globalCompositeOperation = "lighter";
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const sp = sparks[i];
+        sp.trail.push({ x: sp.x, y: sp.y });
+        if (sp.trail.length > 7) sp.trail.shift();
+
+        sp.vx *= sp.drag;
+        sp.vy *= sp.drag;
+        sp.vy += sp.gravity;
+        sp.x += sp.vx;
+        sp.y += sp.vy;
+        sp.life -= sp.decay;
+
+        if (sp.split && sp.life < 0.56 && sp.life > 0.52) {
+          sp.split = false;
+          for (let k = 0; k < 4; k++) {
+            const a = (Math.PI * 2 * k) / 4;
+            sparks.push({
+              x: sp.x, y: sp.y,
+              vx: Math.cos(a) * 2.3,
+              vy: Math.sin(a) * 2.3,
+              color: "#ffffff",
+              life: 0.7,
+              decay: 0.024,
+              size: 1.8,
+              drag: 0.96,
+              gravity: 0.05,
+              trail: [],
+              twinkle: true
+            });
+          }
+        }
+
+        if (sp.life <= 0) {
+          sparks.splice(i, 1);
+          continue;
+        }
+
+        const flicker = sp.twinkle && Math.random() > 0.75 ? 0.35 : 1;
+        ctx.globalAlpha = Math.max(0, sp.life * flicker);
+
+        if (sp.trail.length > 1) {
+          ctx.beginPath();
+          for (let t = 0; t < sp.trail.length; t++) {
+            const p = sp.trail[t];
+            if (t === 0) ctx.moveTo(p.x, p.y);
+            else ctx.lineTo(p.x, p.y);
+          }
+          ctx.strokeStyle = sp.color;
+          ctx.lineWidth = sp.size * 0.78;
+          ctx.stroke();
+        }
+
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, sp.size * sp.life, 0, Math.PI * 2);
+        ctx.fillStyle = sp.color;
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = "source-over";
+
+      requestAnimationFrame(renderFX);
+    }
+    requestAnimationFrame(renderFX);
+
+    // ===== STORY SEQUENCE =====
+    const slides = Array.from(document.querySelectorAll(".slide"));
+    const progressBar = document.getElementById("progressBar");
+    const playPauseBtn = document.getElementById("playPauseBtn");
+    const replayBtn = document.getElementById("replayBtn");
+    const prevBtn = document.getElementById("prevBtn");
+    const boomBtn = document.getElementById("boomBtn");
+    const stage = document.getElementById("stage");
+    const hintTap = document.getElementById("hintTap");
+
+    const fills = slides.map(() => {
+      const seg = document.createElement("div");
+      seg.className = "progress-seg";
+      const fill = document.createElement("div");
+      fill.className = "progress-fill";
+      seg.appendChild(fill);
+      progressBar.appendChild(seg);
+      return { seg, fill };
+    });
+
+    let current = 0;
+    let isPlaying = true;
+    let elapsed = 0;
+    let lastTs = null;
+
+    function updateProgressUI() {
+      fills.forEach((item, idx) => {
+        if (idx < current) {
+          item.seg.classList.add("done");
+          item.fill.style.width = "100%";
+        } else if (idx > current) {
+          item.seg.classList.remove("done");
+          item.fill.style.width = "0%";
+        } else {
+          item.seg.classList.remove("done");
+          const dur = Number(slides[idx].dataset.duration) || 0;
+          item.fill.style.width = dur > 0 ? `${Math.min(100, (elapsed / dur) * 100)}%` : "100%";
+        }
+      });
+    }
+
+    function showSlide(nextIdx) {
+      const clamped = Math.max(0, Math.min(slides.length - 1, nextIdx));
+      slides.forEach((s, i) => {
+        s.classList.remove("active", "exit");
+        if (i === clamped) s.classList.add("active");
+        else if (i < clamped) s.classList.add("exit");
+      });
+      current = clamped;
+      elapsed = 0;
+      lastTs = performance.now();
+
+      const isFinal = current === slides.length - 1;
+      fireworksMode = isFinal;
+      hintTap.style.opacity = isFinal ? "0" : "1";
+      boomBtn.style.display = isFinal ? "inline-flex" : "none";
+      playPauseBtn.style.display = isFinal ? "none" : "inline-flex";
+
+      if (current === 3) {
+        launchRocket(W * 0.25, H * 0.24);
+        setTimeout(() => launchRocket(W * 0.75, H * 0.22), 260);
+      }
+
+      if (isFinal) {
+        launchRocket(W * 0.22, H * 0.22);
+        setTimeout(() => launchRocket(W * 0.78, H * 0.2), 180);
+        setTimeout(() => launchRocket(W * 0.5, H * 0.16), 420);
+      }
+
+      playPauseBtn.textContent = isPlaying ? "Pause" : "Resume";
+      updateProgressUI();
+    }
+
+    function tick(ts) {
+      if (lastTs === null) lastTs = ts;
+      const dt = ts - lastTs;
+      lastTs = ts;
+
+      const dur = Number(slides[current].dataset.duration) || 0;
+      if (isPlaying && dur > 0) {
+        elapsed += dt;
+        if (elapsed >= dur) showSlide(current + 1);
+        else updateProgressUI();
+      }
+      requestAnimationFrame(tick);
+    }
+
+    playPauseBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      isPlaying = !isPlaying;
+      lastTs = performance.now();
+      playPauseBtn.textContent = isPlaying ? "Pause" : "Resume";
+    });
+
+    replayBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      isPlaying = true;
+      showSlide(0);
+    });
+
+    prevBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      showSlide(current - 1);
+    });
+
+    boomBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      launchRocket(rand(W * 0.18, W * 0.82), rand(H * 0.12, H * 0.36));
+      setTimeout(() => launchRocket(rand(W * 0.18, W * 0.82), rand(H * 0.14, H * 0.38)), 160);
+    });
+
+    stage.addEventListener("click", (e) => {
+      if (e.target.closest("button")) return;
+      if (current < slides.length - 1) {
+        showSlide(current + 1);
+      } else {
+        launchRocket(e.clientX, Math.min(e.clientY, H * 0.48));
+      }
+    });
+
+    showSlide(0);
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>
